@@ -76,5 +76,3 @@ Antes de ligar o Arduino, o sistema precisa "conhecer" o seu sensor:
 * `database/` - Scripts SQL para construção e versionamento do banco de dados.
 
 ---
-
-*Para entender em detalhes a arquitetura e futuras implementações planejadas, consulte o arquivo `briefing-sistema-iot.md` na raiz do projeto.*
