@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - IoT Monitoramento Ambiental</title>
+    <meta name="description" content="Acesso ao painel de monitoramento IoT.">
+
+    <!-- Bootstrap 5 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+    <!-- Estilos customizados -->
+    <link rel="stylesheet" href="assets/css/style.css">
+
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--cor-fundo);
+        }
+
+        .card-login {
+            width: 100%;
+            max-width: 400px;
+            background: var(--cor-card);
+            border: 1px solid var(--cor-borda);
+            border-radius: var(--raio-borda);
+            box-shadow: var(--sombra-card);
+            padding: 2.5rem 2rem;
+        }
+
+        .login-logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .login-logo .icone-logo {
+            width: 56px;
+            height: 56px;
+            background: #0d6efd15;
+            border-radius: 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: var(--cor-primaria);
+            margin-bottom: 1rem;
+        }
+
+        .login-logo h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .login-logo p {
+            font-size: 0.875rem;
+            color: var(--cor-texto-muted);
+        }
+
+        .form-label {
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .btn-entrar {
+            width: 100%;
+            padding: 0.65rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .alerta-login {
+            font-size: 0.875rem;
+            border-radius: var(--raio-borda);
+        }
+
+        .rodape-login {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.8rem;
+            color: var(--cor-texto-muted);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card-login">
+
+        <!-- Logo / Cabeçalho -->
+        <div class="login-logo">
+            <div class="icone-logo">
+                <i class="bi bi-cpu-fill"></i>
+            </div>
+            <h1>IoT Monitor</h1>
+            <p>Monitoramento Ambiental</p>
+        </div>
+
+        <!-- Alerta de erro -->
+        <div id="alerta-login" class="alert alert-danger alerta-login d-none" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            <span id="mensagem-erro">Usuário ou senha inválidos.</span>
+        </div>
+
+        <!-- Formulário de login -->
+        <form id="form-login" novalidate>
+
+            <div class="mb-3">
+                <label class="form-label" for="campo-login">Usuário</label>
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="bi bi-person"></i>
+                    </span>
+                    <input
+                        type="text"
+                        id="campo-login"
+                        name="login"
+                        class="form-control"
+                        placeholder="Digite seu usuário"
+                        autocomplete="username"
+                        required
+                    >
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label" for="campo-senha">Senha</label>
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="bi bi-lock"></i>
+                    </span>
+                    <input
+                        type="password"
+                        id="campo-senha"
+                        name="senha"
+                        class="form-control"
+                        placeholder="Digite sua senha"
+                        autocomplete="current-password"
+                        required
+                    >
+                    <button
+                        type="button"
+                        class="input-group-text btn-toggle-senha"
+                        id="btn-ver-senha"
+                        title="Mostrar/ocultar senha"
+                        style="cursor:pointer; background: white; border-left: 0;"
+                    >
+                        <i class="bi bi-eye" id="icone-senha"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-entrar" id="btn-entrar">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Entrar
+            </button>
+
+        </form>
+
+        <div class="rodape-login">
+            &copy; <span id="ano-atual"></span> IoT Monitor &mdash; Laragon / PHP / MariaDB
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Ano atual no rodapé
+        document.getElementById('ano-atual').textContent = new Date().getFullYear();
+
+        const ENDPOINT_LOGIN  = '../backend/api/login.php';
+        const ENDPOINT_SESSAO = '../backend/api/sessao.php';
+
+        // Redireciona se já estiver logado
+        (async function () {
+            try {
+                const r = await fetch(ENDPOINT_SESSAO, { credentials: 'include' });
+                const j = await r.json();
+                if (j.status === 'sucesso') window.location.href = 'index.html';
+            } catch (_) {}
+        })();
+
+        // Toggle visibilidade da senha
+        document.getElementById('btn-ver-senha').addEventListener('click', () => {
+            const campo  = document.getElementById('campo-senha');
+            const icone  = document.getElementById('icone-senha');
+            const visivel = campo.type === 'text';
+            campo.type   = visivel ? 'password' : 'text';
+            icone.className = visivel ? 'bi bi-eye' : 'bi bi-eye-slash';
+        });
+
+        // Submissão do formulário
+        document.getElementById('form-login').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const login = document.getElementById('campo-login').value.trim();
+            const senha = document.getElementById('campo-senha').value.trim();
+            const alerta = document.getElementById('alerta-login');
+            const msgErro = document.getElementById('mensagem-erro');
+            const btn    = document.getElementById('btn-entrar');
+
+            alerta.classList.add('d-none');
+            btn.disabled    = true;
+            btn.innerHTML   = '<span class="spinner-border spinner-border-sm me-2"></span>Entrando...';
+
+            try {
+                const resposta = await fetch(ENDPOINT_LOGIN, {
+                    method:      'POST',
+                    credentials: 'include',
+                    headers:     { 'Content-Type': 'application/json' },
+                    body:        JSON.stringify({ login, senha }),
+                });
+
+                const json = await resposta.json();
+
+                if (json.status === 'sucesso') {
+                    window.location.href = 'index.html';
+                } else {
+                    msgErro.textContent = json.mensagem ?? 'Usuário ou senha inválidos.';
+                    alerta.classList.remove('d-none');
+                }
+
+            } catch (_) {
+                msgErro.textContent = 'Erro de conexão. Tente novamente.';
+                alerta.classList.remove('d-none');
+            } finally {
+                btn.disabled  = false;
+                btn.innerHTML = '<i class="bi bi-box-arrow-in-right me-2"></i>Entrar';
+            }
+        });
+    </script>
+</body>
+</html>

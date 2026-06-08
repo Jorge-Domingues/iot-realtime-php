@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configurações - IoT Monitoramento Ambiental</title>
+    <meta name="description" content="Configure os limites e intervalos de envio dos sensores IoT.">
+
+    <!-- Bootstrap 5 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+    <!-- Estilos customizados -->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-3">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="index.html">
+                <i class="bi bi-cpu-fill me-2"></i>IoT Monitor
+            </a>
+
+            <button class="navbar-toggler" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">
+                            <i class="bi bi-speedometer2 me-1"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="graficos.html">
+                            <i class="bi bi-bar-chart-line me-1"></i>Gráficos
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="historico.html">
+                            <i class="bi bi-clock-history me-1"></i>Histórico
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="configuracoes.html">
+                            <i class="bi bi-gear me-1"></i>Configurações
+                        </a>
+                    </li>
+                </ul>
+
+                <ul class="navbar-nav ms-auto align-items-center gap-2">
+                    <li class="nav-item">
+                        <span class="navbar-text text-white-50 small">
+                            <i class="bi bi-person-circle me-1"></i>
+                            <span id="navbar-usuario">--</span>
+                        </span>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" id="btn-logout" class="btn btn-sm btn-outline-light">
+                            <i class="bi bi-box-arrow-right me-1"></i>Sair
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Conteúdo principal -->
+    <main class="container py-4">
+
+        <!-- Cabeçalho -->
+        <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+            <div>
+                <h1 class="h4 fw-bold mb-0">Configurações</h1>
+                <p class="text-muted small mb-0">Gerencie sensores e defina limites de alerta.</p>
+            </div>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalNovoSensor" id="btn-abrir-modal">
+                <i class="bi bi-plus-lg me-2"></i>Novo Sensor
+            </button>
+        </div>
+
+        <!-- Alerta de feedback -->
+        <div id="alerta-config" class="alert d-none mb-4" role="alert"></div>
+
+        <!-- Seleção de sensor -->
+        <div class="card border-0 shadow-sm p-3 mb-4">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <label class="form-label fw-semibold mb-0" for="select-sensor">
+                    <i class="bi bi-hdd-network me-1"></i>Sensor
+                </label>
+                <span class="badge bg-secondary" id="badge-total-sensores" style="display:none"></span>
+            </div>
+            <select id="select-sensor" class="form-select">
+                <option value="">Carregando sensores...</option>
+            </select>
+            <div class="form-text mt-1">Selecione um sensor para editar suas configurações.</div>
+        </div>
+
+        <!-- Formulário de configurações (oculto até sensor ser selecionado) -->
+        <div id="card-form" class="d-none">
+            <div class="card border-0 shadow-sm p-3 p-md-4">
+
+                <p class="text-muted small mb-4">
+                    <i class="bi bi-info-circle me-1"></i>
+                    <span id="campo-sensor-nome">--</span>
+                </p>
+
+                <form id="form-configuracoes" novalidate>
+                    <!-- Chave do Sensor (Arduino) -->
+                    <div class="mb-4">
+                        <label class="form-label small fw-semibold text-muted text-uppercase">
+                            <i class="bi bi-key me-1"></i>Chave do Sensor (Arduino)
+                        </label>
+                        <div class="input-group">
+                            <input type="text" id="config-chave-sensor" class="form-control font-monospace form-control-sm bg-light" readonly>
+                            <button class="btn btn-outline-secondary btn-sm" type="button" id="btn-copiar-config-chave" title="Copiar chave">
+                                <i class="bi bi-clipboard"></i>
+                            </button>
+                        </div>
+                        <div class="form-text">Cole este valor no parâmetro <code>CHAVE_SENSOR</code> do seu código Arduino.</div>
+                    </div>
+
+                    <hr class="my-4">
+
+
+                    <!-- Intervalo de envio -->
+                    <div class="mb-4">
+                        <h6 class="fw-semibold text-uppercase text-muted small mb-3">
+                            <i class="bi bi-clock me-1"></i>Intervalo de Envio
+                        </h6>
+                        <div class="row g-3">
+                            <div class="col-12 col-md-6">
+                                <label class="form-label small" for="intervalo_envio">
+                                    Intervalo esperado (segundos)
+                                </label>
+                                <input type="number" id="intervalo_envio" class="form-control"
+                                       min="10" max="3600" step="1" required>
+                                <div class="form-text">
+                                    Status offline se não houver leitura em 2x esse intervalo.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Limites de temperatura -->
+                    <div class="mb-4">
+                        <h6 class="fw-semibold text-uppercase text-muted small mb-3">
+                            <i class="bi bi-thermometer-half me-1"></i>Temperatura (&deg;C)
+                        </h6>
+                        <div class="row g-3">
+                            <div class="col-12 col-sm-6">
+                                <label class="form-label small" for="temperatura_minima">Mínima</label>
+                                <input type="number" id="temperatura_minima" class="form-control"
+                                       step="0.5" min="-20" max="100" required>
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <label class="form-label small" for="temperatura_maxima">Máxima</label>
+                                <input type="number" id="temperatura_maxima" class="form-control"
+                                       step="0.5" min="-20" max="100" required>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox"
+                                       id="alerta_temperatura" role="switch">
+                                <label class="form-check-label small" for="alerta_temperatura">
+                                    Ativar alerta de temperatura
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Limites de umidade -->
+                    <div class="mb-4">
+                        <h6 class="fw-semibold text-uppercase text-muted small mb-3">
+                            <i class="bi bi-droplet-half me-1"></i>Umidade (%)
+                        </h6>
+                        <div class="row g-3">
+                            <div class="col-12 col-sm-6">
+                                <label class="form-label small" for="umidade_minima">Mínima</label>
+                                <input type="number" id="umidade_minima" class="form-control"
+                                       step="0.5" min="0" max="100" required>
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <label class="form-label small" for="umidade_maxima">Máxima</label>
+                                <input type="number" id="umidade_maxima" class="form-control"
+                                       step="0.5" min="0" max="100" required>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox"
+                                       id="alerta_umidade" role="switch">
+                                <label class="form-check-label small" for="alerta_umidade">
+                                    Ativar alerta de umidade
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Botão salvar e excluir -->
+                    <div class="d-flex justify-content-between">
+                        <button type="button" class="btn btn-outline-danger px-4" id="btn-excluir" style="display: none;">
+                            <i class="bi bi-trash me-2"></i>Excluir Sensor
+                        </button>
+                        <button type="submit" class="btn btn-primary px-4" id="btn-salvar">
+                            <i class="bi bi-floppy me-2"></i>Salvar Configurações
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- =====================================================
+         Modal: Cadastro de Novo Sensor
+         ===================================================== -->
+    <div class="modal fade" id="modalNovoSensor" tabindex="-1"
+         aria-labelledby="tituloModalSensor" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold" id="tituloModalSensor">
+                        <i class="bi bi-hdd-network me-2 text-primary"></i>Novo Sensor
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                            aria-label="Fechar"></button>
+                </div>
+
+                <div class="modal-body pt-3">
+
+                    <!-- Alerta interno do modal -->
+                    <div id="alerta-modal-sensor" class="alert d-none mb-3" role="alert"></div>
+
+                    <form id="form-novo-sensor" novalidate>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold" for="sensor-nome">
+                                Nome do sensor <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" id="sensor-nome" class="form-control"
+                                   placeholder="Ex: Sensor Sala" maxlength="100" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold" for="sensor-chave">
+                                Chave do sensor
+                            </label>
+                            <input type="text" id="sensor-chave" class="form-control font-monospace"
+                                   placeholder="Gerada automaticamente..." maxlength="100"
+                                   pattern="[A-Za-z0-9_]+" readonly
+                                   style="background:#f8f9fa;cursor:default">
+                            <div class="form-text">
+                                Preenchida automaticamente. Copie esta chave para o Arduino.
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold" for="sensor-ambiente">
+                                Ambiente <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" id="sensor-ambiente" class="form-control"
+                                   placeholder="Ex: Sala, Quarto, Servidor" maxlength="100" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold" for="sensor-tipo">
+                                Tipo do sensor
+                            </label>
+                            <select id="sensor-tipo" class="form-select">
+                                <option value="DHT11" selected>DHT11</option>
+                                <option value="DHT22">DHT22</option>
+                                <option value="Outro">Outro</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold" for="sensor-pino">
+                                Pino de dados no Arduino <span class="text-danger">*</span>
+                            </label>
+                            <select id="sensor-pino" class="form-select font-monospace">
+                                <option value="2"  selected>D2</option>
+                                <option value="3" >D3</option>
+                                <option value="4" >D4</option>
+                                <option value="5" >D5</option>
+                                <option value="6" >D6</option>
+                                <option value="7" >D7</option>
+                                <option value="8" >D8</option>
+                                <option value="9" >D9</option>
+                                <option value="10">D10</option>
+                                <option value="11">D11</option>
+                                <option value="12">D12</option>
+                                <option value="13">D13</option>
+                            </select>
+                            <div class="form-text">
+                                Pino digital onde o fio de dados do sensor está conectado no Arduino.
+                                <span class="badge bg-light text-dark border font-monospace ms-1" id="badge-pino-preview">#define DHTPIN 2</span>
+                            </div>
+                        </div>
+
+                        <div class="mb-1">
+                            <label class="form-label small fw-semibold" for="sensor-descricao">
+                                Descrição <span class="text-muted fw-normal">(opcional)</span>
+                            </label>
+                            <textarea id="sensor-descricao" class="form-control" rows="2"
+                                      placeholder="Detalhes sobre a instalação ou localização..."
+                                      maxlength="255"></textarea>
+                        </div>
+
+                    </form>
+                </div>
+
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-outline-secondary"
+                            data-bs-dismiss="modal">
+                        Cancelar
+                    </button>
+                    <button type="button" class="btn btn-primary px-4" id="btn-salvar-sensor">
+                        <i class="bi bi-floppy me-2"></i>Cadastrar
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Auth (verificação de sessão + logout) -->
+    <script src="assets/js/auth.js"></script>
+    <!-- Configurações JS -->
+    <script src="assets/js/configuracoes.js"></script>
+</body>
+</html>

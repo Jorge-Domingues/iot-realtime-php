@@ -1,0 +1,229 @@
+/* =========================================================
+   style.css - Sistema IoT - Monitoramento Ambiental
+   Stack: Bootstrap 5 + Bootstrap Icons + CSS customizado
+   ========================================================= */
+
+/* --- Variáveis e Reset ---------------------------------- */
+:root {
+    --cor-primaria:    #0d6efd;
+    --cor-sucesso:     #198754;
+    --cor-perigo:      #dc3545;
+    --cor-aviso:       #ffc107;
+    --cor-fundo:       #f4f6f9;
+    --cor-card:        #ffffff;
+    --cor-borda:       #dee2e6;
+    --cor-texto:       #212529;
+    --cor-texto-muted: #6c757d;
+    --cor-online:      #198754;
+    --cor-offline:     #dc3545;
+    --sombra-card:     0 2px 8px rgba(0, 0, 0, 0.07);
+    --raio-borda:      0.5rem;
+    --fonte-base:      'Inter', sans-serif;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--fonte-base);
+    background-color: var(--cor-fundo);
+    color: var(--cor-texto);
+    margin: 0;
+    padding: 0;
+}
+
+/* --- Navbar -------------------------------------------- */
+.navbar-brand {
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    font-size: 1.1rem;
+}
+
+.navbar-brand i {
+    color: var(--cor-aviso);
+}
+
+/* --- Cards de Leitura ---------------------------------- */
+.card-leitura {
+    background: var(--cor-card);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-borda);
+    box-shadow: var(--sombra-card);
+    padding: 1.5rem;
+    text-align: center;
+    transition: box-shadow 0.2s ease;
+}
+
+.card-leitura:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+.card-leitura .valor {
+    font-size: 2.8rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--cor-primaria);
+}
+
+.card-leitura .unidade {
+    font-size: 1.2rem;
+    color: var(--cor-texto-muted);
+    font-weight: 500;
+}
+
+.card-leitura .label {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--cor-texto-muted);
+    margin-top: 0.5rem;
+}
+
+.card-leitura .icone {
+    font-size: 2rem;
+    margin-bottom: 0.75rem;
+    color: var(--cor-primaria);
+}
+
+/* --- Badge de Status ----------------------------------- */
+.badge-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.badge-status.online {
+    background-color: #d1fae5;
+    color: var(--cor-online);
+}
+
+.badge-status.offline {
+    background-color: #fee2e2;
+    color: var(--cor-offline);
+}
+
+.badge-status.sem_leitura {
+    background-color: #f3f4f6;
+    color: var(--cor-texto-muted);
+}
+
+.badge-status .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: currentColor;
+    display: inline-block;
+}
+
+/* --- Seção de informações ------------------------------ */
+.info-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    color: var(--cor-texto-muted);
+    margin-top: 0.5rem;
+}
+
+.info-row i {
+    font-size: 1rem;
+}
+
+/* --- Tabela de Histórico ------------------------------- */
+.tabela-historico {
+    background: var(--cor-card);
+    border-radius: var(--raio-borda);
+    box-shadow: var(--sombra-card);
+    overflow: hidden;
+}
+
+.tabela-historico thead th {
+    background-color: #f8f9fa;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--cor-texto-muted);
+    border-bottom: 2px solid var(--cor-borda);
+    padding: 0.85rem 1rem;
+    font-weight: 600;
+}
+
+.tabela-historico tbody td {
+    font-size: 0.9rem;
+    padding: 0.75rem 1rem;
+    vertical-align: middle;
+    border-color: var(--cor-borda);
+}
+
+.tabela-historico tbody tr:hover {
+    background-color: #f8f9fc;
+}
+
+/* --- Paginação ----------------------------------------- */
+.paginacao {
+    display: flex;
+    justify-content: center;
+    gap: 0.4rem;
+    margin-top: 1.5rem;
+}
+
+.paginacao button {
+    border: 1px solid var(--cor-borda);
+    background: var(--cor-card);
+    color: var(--cor-texto);
+    border-radius: var(--raio-borda);
+    padding: 0.4rem 0.85rem;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.paginacao button:hover {
+    background-color: var(--cor-primaria);
+    color: #fff;
+    border-color: var(--cor-primaria);
+}
+
+.paginacao button.ativo {
+    background-color: var(--cor-primaria);
+    color: #fff;
+    border-color: var(--cor-primaria);
+    font-weight: 600;
+}
+
+.paginacao button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+/* --- Alertas de carregamento / erro -------------------- */
+.aviso-carregando,
+.aviso-vazio {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--cor-texto-muted);
+    font-size: 0.95rem;
+}
+
+.aviso-carregando i,
+.aviso-vazio i {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    display: block;
+}
+
+/* --- Responsivo ---------------------------------------- */
+@media (max-width: 576px) {
+    .card-leitura .valor {
+        font-size: 2.2rem;
+    }
+}
